@@ -56,6 +56,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_server_security_alert_policies : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_server_security_alert_policies : (
         v.disabled_alerts == null || (alltrue([for x in v.disabled_alerts : contains(["Sql_Injection", "Sql_Injection_Vulnerability", "Access_Anomaly", "Data_Exfiltration", "Unsafe_Action"], x)]))
       )
     ])
@@ -68,6 +76,14 @@ EOT
       )
     ])
     error_message = "must be at least 0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_server_security_alert_policies : (
+        contains(["Disabled", "Enabled"], v.state)
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled"
   }
   validation {
     condition = alltrue([
@@ -85,6 +101,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
